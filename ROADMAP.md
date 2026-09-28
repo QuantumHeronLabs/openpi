@@ -1,0 +1,569 @@
+# OpenPi Roadmap
+
+OpenPi is a **local-first desktop workbench** for the [Pi coding agent](https://pi.dev) (`@earendil-works/pi-coding-agent`). Electron main owns workbench authority and supervises the Pi session host while rendering sessions, tools, Git, editor, and terminal in a SolidJS shell — **not** a second agent runtime, **not** a VS Code / Warp clone, **not** a “Codex app replacement” installer.
+
+**North star UI:** workspace-grouped session sidebar (token/cost, timestamps) + conversation (model selector, steer/follow-up/abort, tool cards) + customizations (extensions, skills, prompts, themes, packages) + command palette (`⇧⌘P`) + persistent Git panel + split diff viewer + bottom terminal/output.
+
+---
+
+## Philosophy (Pi + OpenPi)
+
+These anchors come from Pi’s design and [Mario Zechner’s writing](https://mariozechner.at/posts/2025-11-30-pi-coding-agent/) (minimal harness, inspectability, extensions) and [slowing down for quality](https://mariozechner.at/posts/2026-03-25-thoughts-on-slowing-the-fuck-down/) (human as bottleneck, review before trust). Pi moved to [Earendil](https://earendil.com) in 2026; the **MIT core stays forkable** — OpenPi builds **on top**, same pattern as other products powered by Pi.
+
+| Principle | Pi / Earendil | OpenPi |
+|---|---|---|
+| **Minimal agent** | ~4 tools, small system prompt, **YOLO by default**; no built-in plan mode, todos, MCP, or sub-agents | **Do not reimplement** those in the SDK layer; use Pi extensions + user `AGENTS.md` |
+| **Inspectability** | Clean JSONL session tree; see context and tool I/O | Session sidebar, tool cards, token/cost, diagnostics export |
+| **Human agency** | Steer, follow-up, abort; user owns review | Diff review before apply (Phase 7), Git as human gate, optional desktop policy rails |
+| **Extensions** | Behavior ships as user/project extensions and packages | Customizations UI + trust; never silent install |
+| **Sustainability** | MIT core; commercial tiers may appear separately on pi.dev | Depend on **tier-1 SDK only**; track upstream `earendil-works/pi` |
+
+**OpenPi product bets (not Pi core):** built-in subagent tools and Electron-main protected paths / high-risk shell prompts are **desktop and workflow opinions**. Prefer moving new agent semantics into **extensions** over growing a senpi-style builtin pile in the host.
+
+**Explicit non-pursuits:** Kun-style custom runtime; requirement-first SDD wizards; influencer “extension stack” presets as product identity; senpi/OMO-style permission/todo/dynamic-prompt forks inside OpenPi; agent armies and velocity features that skip human review.
+
+---
+
+## Current Status (beta) — v0.2.4 + unreleased
+
+Done so far:
+- Electron shell with secure preload bridge, Zod-backed IPC contracts, sandboxed renderer, and main-owned authority for filesystem, PTY, Git, and app metadata.
+- SolidJS workbench UI with session sidebar, workspace rail, conversation pane, model controls, steering/follow-up queues, command palette, customizations modal, terminal/output panel (multi-tab), Git panel, file tree/search, file viewer, split diff viewer, and unified Review tab.
+- Session/workspace read model in SQLite, last-workspace restore, session search/sort/group controls, pinned/archive flows, and new-session hero metadata (workspace path, Git branch, last modified).
+- Customizations inventory for Extensions, Skills, Prompts, Themes, Packages, Settings, General preferences, and Keybindings; command palette (`⇧⌘P`).
+- **Conversation polish**: live token counter, code line numbers, streaming cursor fix, entry animation, responsive images, and composer line-comment context chips.
+- **Concurrent chats**: one isolated Pi sidecar per live thread (up to three), thread-scoped IPC and renderer snapshots, background progress retention, safe non-eviction of running work, and a persistent all-project chat sidebar with running indicators.
+- **Pi Signals**: a first-party structured insight extension with evidence-backed cards, mentor/balanced/critical modes, and user-curated project notebook entries.
+- **First-party themes**: dark-only Heron Flight and Natural Focus Pi themes, bundled for every sidecar with accessible atmospheric renderer treatments and live terminal/editor palette refresh.
+- **Remote projects:** Linux SSH profiles with TOFU host verification and two execution modes: SSH Workspace keeps local Pi authentication/model discovery while delegating tools over SSH; Persistent Remote Runner owns Pi on the host through a supervised runtime. Workbench file/Git/terminal/session routing remains the next vertical slice.
+- **File editor improvements**: CodeMirror 6 editor, format-on-save (Biome), word wrap toggle, FORMAT_FILE IPC, find-with-replace.
+- **Extensions UI**: enable/disable toggle per extension, preference persistence, reload button.
+- **Terminal tabs**: renameable tabs, add/close/switch, process exit indicators.
+- **Onboarding flow**: first-run detection, enhanced welcome screen with setup guide.
+- **Harness lint pre-commit hook** and full docs/ product documentation directory.
+- Runtime OpenPi branding: app name/version from Electron main, shared metadata, OpenPi icon set.
+- CI/CD baseline: PR/main verification, tag-triggered beta release across macOS/Windows/Linux.
+- **Pi-task delegation UI**: artifact watcher + tray for `@heyhuynhgiabuu/pi-task` (`TASKS.md`, `task-sessions.json`). No built-in `Agent` customTools on the sidecar — delegation is the pi-task package.
+- **Custom agent discovery**: `.pi/agents/*.md` + `~/.pi/agent/agents/*.md` files with full frontmatter support (display_name, tools, disallowed_tools, model, thinking, max_turns, prompt_mode, isolated, enabled). Project > global > builtin priority with workspace-trust gating for project agents.
+- **Subagent widget**: live status tray with Bot icon, elapsed timer, expandable detail panel (ID/status/turns/tools/4K result preview), background completion notification banner. Status bugfixes: onToolEnd no longer overwrites background status; clearFinished preserves background agents.
+- **@mention autocomplete**: `@` in composer shows subagents + files with section headers, Bot icon in accent box, capital-case display, keyboard navigation across combined list. Agent chip replaces raw text; `@name` prepended invisibly on send.
+- **Agent prompt tuning**: tool description tells Pi to delegate on `@agent_name` patterns. All 5 agent prompts have explicit subagent identity headers. Structured termination contract (Result/Verification/Summary/Blockers) enforced via buildPrompt.
+
+**Phase 6 (trust & policy):** ✅ slices 1–9 shipped (workspace trust, provenance, extension/package gates, protected paths, high-risk mutation confirms, secrets/redaction, diagnostics export, SQLite hardening). **Blocker:** release signing/notarization (slice 10) — needs org secrets, not code.
+
+Still beta-blocking:
+- **Workspace stabilization gate:** local non-Git and Git folders, SSH Workspace transport, sidecar event compatibility, Stop Agent, and provider-error presentation must pass local and SSH smoke tests before further Run orchestration or remote-workbench expansion.
+- **Durable Run gate:** Run is experimental. Its V2 contract/event records, checkout leases/queue, `agent_settled` continuation decisions, and local/remote control extensions must pass restart, SSH cancellation, runner replay, and review-evidence smoke coverage before it becomes a supported background-work guarantee.
+- macOS notarization and Windows code signing not configured (see Phase 6 slice 10).
+- Phase 7 automated test coverage gaps (`npm test`) before broad beta.
+- CI lint/test must stay green.
+
+### Android remote companion v2 (unreleased beta)
+
+**First-class editor cutover (in progress):** Android is becoming a first-class editor and Git-review client through a versioned, scoped Desktop gateway. This expands the mobile product surface, not Android authority: Electron main remains the only filesystem and Git executor. The grants, bounded-read, stale-safe-save, Android Files/FileEditor, encrypted-recovery, canonical-local read-only Git status/diff, and local v7 exact-ID Stage/Unstage Desktop server, decoder, and capability-gated Android controls are implemented and automated-verified. Exact reviewed Git commit remains pending; SSH Workspace and Persistent Runner Git adapters stay capability-hidden, and physical acceptance remains. The cutover is documented in `docs/decisions/2026-08-09-first-class-mobile-editor.md` and lands Desktop-first in additive, independently buildable protocol pairs.
+
+Delivered foundation:
+- Tailscale-only Desktop gateway, confirmed v2 pairing with revocable scoped credentials, v1 read compatibility, opaque identities, bounded sanitization, durable request ledger, retained-event replay, snapshot fallback, and bounded client backpressure.
+- Paginated project/chat discovery with search, pinned and archived views; process-free history; non-foreground local, SSH Workspace, and Persistent Runner rehydration.
+- Capability-gated chat lifecycle: local chat creation, rename, pin/unpin, inactive archive/restore, and idle context compaction; active-chat archival remains Desktop-owned so mobile cannot change the foreground session.
+- Main-owned mobile-origin policy with trusted-workspace Prompt, Queue, Steer, abort, Durable Run input, and foreground-independent Desktop approvals. Approval-v1 remains compatible. Approval-v2's signed, exact-context protocol is advertised, but remains dormant: no production operation creates a pending v2 approval and Android has no approval UI yet.
+- Capability-gated idle model/thinking controls, sanitized review summary/diff reads, line-range request-changes comments, persisted idle Ask/Plan mode changes, and an Android cockpit with reconnect recovery and adaptive light/dark layouts.
+
+Remaining grouped gates, in order:
+1. **Chat lifecycle completion:** current-checkout/worktree creation now uses an opaque operation with Desktop approval; opaque tree-safe fork operations remain. Local chat creation, compact, rename, pin, and inactive archive/restore are delivered.
+2. **Modes and goals:** Goal lifecycle schemas, sanitized RunManager projection, native Desktop start/pause/resume/request-changes dispatch, and capability-gated Android Goal controls are delivered. Side now uses a process-free linked fork, persisted opaque parent mapping, enforced read-only policy, and explicit bounded parent handoff. End-to-end Goal/Side verification remains gated. Ask/Plan mode changes are idle-only and persisted.
+3. **Review loop:** hash-bound line selection and stale-diff rejection are delivered; Goal review integration and physical verification remain. Accept, revert, merge, push, checkout, and generic Git authority stay Desktop-only. The local v7 Stage/Unstage server, Android decoder, and capability-gated Android controls are automated-verified; an exact reviewed commit flow remains part of the signed, exact-change editor cutover.
+4. **Context transfer:** Bounded, opaque attachments now flow end-to-end: Desktop confirms size/MIME/hash/chunk checks and expiry, main resolves committed IDs into Pi-native images or delimited text, and Android exposes a capability-gated picker with progress/cancel. Loaded Skill/Prompt resource references, branch catalogs, and Desktop-authored environment/worktree operations remain gated.
+5. **Attention and voice:** private local notifications and opt-in Android foreground services; turn-based Android speech/TTS only, with no audio sent to Desktop.
+6. **Release gate:** complete cross-repository protocol fixtures, Desktop fake-WebSocket/policy/session suites, Android unit/UI/device tests, and one full physical-phone smoke cycle before removing v1.
+
+### First-class mobile editor delivery order
+
+1. **Authority and grants (delivered):** retain baseline pairing; negotiate named optional scopes through an expiring signed upgrade. Existing devices never receive editor scopes silently, and a downgrade/revocation clears the affected host's source drafts and editor memory.
+2. **Bounded reads (delivered for Files/FileEditor and canonical-local Git review):** Desktop-first project tree, search, and UTF-8 file-read use opaque resource identities, project-relative display paths, paging, byte/time bounds, and typed unavailable/stale failures. Canonical-local Git status/diff uses opaque change identities, revision binding, bounded UTF-8 diffs, and capability projection; SSH Workspace and Persistent Runner remain capability-hidden until their adapters meet the same boundary.
+3. **Mobile editor (Files/FileEditor and local Changes delivered):** explicit Files and FileEditor destinations use those projections, CodeMirror, and encrypted recovery drafts. Changes provides read-only staged/unstaged local Git review with a revision-pinned diff; FileDiff remains a resource comparison surface. The Android UI has no direct filesystem, Git, shell, terminal, absolute-path, command, tool-argument, or raw-tool-output access.
+4. **Save safely (delivered):** explicit resource targets, base hashes, final content hashes, bounded chunks, and request IDs. Main rechecks canonical containment and protected paths, writes atomically, and returns `stale_file` rather than overwriting a changed source.
+5. **Git safely (local Stage/Unstage delivered; commit pending):** the v7 Desktop server, Android decoder, and capability-gated Android controls use opaque exact change IDs and a status revision. Stage/unstage rechecks the revision; commit will recheck an exact reviewed staged-set digest under the main-owned Git lock. SSH Workspace and Persistent Runner stay capability-hidden until their adapters pass the same boundary. There is no stage-all, force-add, push, amend, signoff, checkout, revert, merge, terminal, or shell authority.
+6. **Origins and acceptance:** capability-hide an origin until its adapter passes. The cutover is incomplete until local, SSH Workspace, and Persistent Runner meet containment, stale-state, leakage, foreground-selection, automated, phone, and tablet gates.
+
+Routine Save and Stage are explicit mobile user intents and do not create a redundant confirmation after scope grant. Commit gets one confirmation naming the branch, project, and every included file; protected or agent-originated work may still need an approval-v2 decision.
+
+### Operational confidence requirements
+
+OpenPi must make a user confident enough to leave the desk without losing the thread of active work. These requirements guide future Desktop, phone, and tablet slices. The editor cutover expands Android's sanctioned UI surface while preserving Electron-main execution authority.
+
+1. **Unified attention inbox:** show actionable approvals, blocked or failed runs, pending review, disconnects, and completed work with a concise reason, affected opaque project/thread, and the next safe action. The same sanitized attention model must drive Desktop, compact phone Cockpit, and expanded tablet Mission Control.
+2. **Recoverable handoff:** after Desktop restart, worker loss, network change, device reinstall, or revoked pairing, explain what persisted, what is stale, what needs re-pairing, and how to resume safely. Never imply that a background run continued without authoritative evidence.
+3. **Project operational summary:** provide a project-level “safe to continue” / “needs review” read model built from active goals, run state, Git/review state, test evidence, and relevant failures. It is an evidence-backed summary, not a hidden agent decision.
+4. **Action receipts:** every material agent or mobile-origin action must retain a bounded receipt: request/result status, affected opaque identities, changed-file or review summary where safe, test evidence, elapsed time/cost when available, and the explicit human-review requirement. Receipts must remain redacted and never contain credentials, raw paths, commands, or raw tool output.
+5. **Meaningful mobile notification loop:** notifications are opt-in, private, rate-limited, and deep-link only to a sanitized, capability-gated screen. Notify for approval needed, a blocked/failed run, a completed run requiring review, or Desktop/device connectivity loss—not routine streaming activity.
+
+---
+
+## Architecture
+
+```
+┌──────────────────────────────────────────────────┐
+│ SolidJS Renderer                                 │
+│  sessions sidebar · conversation · customizations│
+│  command palette · terminal · diff panel · settings│
+│  xterm.js · Solid signals/memos · Zod            │
+└──────────────────┬───────────────────────────────┘
+                   │ contextBridge (preload)
+┌──────────────────▼───────────────────────────────┐
+│ Electron Main                                    │
+│  app/window lifecycle · secure IPC routing       │
+│  Pi SDK session host · node-pty PTY bridge       │
+│  permission orchestration · Git read/stage/commit │
+│  SQLite read-model (session index, workspaces)   │
+└──────────────────────────────────────────────────┘
+            │ SDK import (same process)
+┌───────────▼──────────────────────────────────────┐
+│ Pi SDK (@earendil-works/pi-coding-agent)         │
+│  AgentSession · SessionManager · ResourceLoader  │
+│  AuthStorage · ModelRegistry · extensions        │
+│  tools · compaction · session tree (JSONL v3)    │
+└──────────────────────────────────────────────────┘
+```
+
+**Key authority split:**
+- **Renderer**: render state, collect intent. No Node access. No Pi imports.
+- **Electron main**: IPC routing, app lifecycle, PTY, Pi SDK session host, Git read/stage/commit, SQLite, permission gates.
+- **Pi SDK** (in Electron main): agent loop, session tree, tools, extensions, compaction, models. Not reimplemented. Not wrapped in a separate process for MVP.
+
+**Why SDK in Electron main (not subprocess RPC):** Pi's own docs say "if you're building a Node.js application, consider using AgentSession directly." We are. Type-safe, zero framing overhead, full access to `AgentSessionEvent` types. Switch to subprocess isolation if resource/security pressure demands it later.
+
+---
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Shell | Electron + electron-vite + electron-builder |
+| Renderer | SolidJS + TypeScript + Vite |
+| Styling | Tailwind CSS + Kobalte/Radix-style primitives + Lucide Icons |
+| State | Solid signals/memos plus Electron-main read models |
+| Validation | Zod at every IPC/JSON boundary |
+| Terminal | xterm.js + node-pty in main |
+| Editor | CodeMirror 6 |
+| Diff | @pierre/diffs (replaceable renderer only) |
+| Pi integration | @earendil-works/pi-coding-agent SDK (direct import in main) |
+| Persistence | SQLite via better-sqlite3 in main process |
+| Secrets | OS keychain via Electron safeStorage |
+
+---
+
+## Reference Study — Terax AI
+
+Source: [`crynta/terax-ai`](https://github.com/crynta/terax-ai), reviewed at commit `4f5dbe452ae193f0aa152f421b8dccd2a322f11a`.
+
+What is worth learning:
+- **Feature-module architecture:** Terax groups major workbench surfaces under `src/modules/` (`ai`, `editor`, `explorer`, `terminal`, `preview`, `source-control`, `git-history`, `tabs`, `settings`). OpenPi should keep using feature slices for large surfaces instead of growing a monolithic app component.
+- **Native authority boundary:** Terax registers PTY, filesystem, search, Git, shell, secrets, networking, and workspace authorization as native commands in `src-tauri/src/lib.rs`. OpenPi's equivalent remains Electron main + typed preload IPC; renderer stays intent-only.
+- **Workbench surfaces stay alive:** Terax keeps terminals/editors/previews/diffs mounted and hides inactive panes so long-running state keeps streaming. OpenPi should apply the same rule to terminal tabs, diff/file preview surfaces, and agent conversation state.
+- **Capability-tiered agent approvals:** Terax auto-runs read-only tools behind secret-path guards, while mutating tools require explicit approval and edits require prior `read_file`. OpenPi should express this at the Electron-main permission gate, not inside the renderer.
+- **Scoped read-only subagents:** Terax's subagents are role-based and tool-whitelisted. OpenPi should treat Pi subagents/task widgets as first-class UI, with read-only defaults and explicit escalation for mutation-capable work.
+- **Pragmatic package ideas:** Terax validates CodeMirror 6 as the editor base and uses optional editor add-ons (`@codemirror/merge`, `@codemirror/lint`, `@replit/codemirror-vim`, multiple `@uiw` themes), xterm.js add-ons, OS keychain storage, and explicit workspace authorization. Adopt only where they support OpenPi's Pi-first product boundary.
+
+Roadmap implications:
+- Add a documented privileged-command registry for Electron main/preload IPC, with each command classified as read, write, shell, Git, secret, or extension/package mutation.
+- Keep long-lived workbench surfaces mounted when switching center surfaces or tabs; hide instead of remounting when preserving streaming/process state matters.
+- Add read-before-edit and protected-path enforcement to any OpenPi-owned mutation flow, including Git hunk application, file saves, terminal shell actions, and future Pi resource generators.
+- Represent agent-proposed edits as reviewable diff cards/tabs before apply, rather than burying patch intent inside generic tool output.
+- Consider a later editor-enhancement slice for CM6 merge/lint/Vim/theme-pack support; do not let this turn OpenPi into a full IDE.
+
+---
+
+## Pi Integration Reality (v0.82.1)
+
+These facts must drive implementation. Do not guess or approximate.
+
+### SDK primary path
+```typescript
+import { createAgentSession, SessionManager, AuthStorage, ModelRegistry } from "@earendil-works/pi-coding-agent";
+const { session } = await createAgentSession({ sessionManager: SessionManager.create(cwd) });
+session.subscribe((event) => { /* AgentSessionEvent stream */ });
+await session.prompt("...");
+```
+
+### Session format (JSONL v3 tree)
+- Stored at `~/.pi/agent/sessions/<path-slug>_<name>.jsonl`
+- Each line: `SessionEntry` with `type`, `id` (8-char hex), `parentId`, `timestamp`
+- Entry types: `session` (header), `message`, `model_change`, `thinking_level_change`, `compaction`, `branch_summary`, `custom`, `custom_message`, `label`, `session_info`
+- Tree structure: `parentId: null` = root; branching = new children from earlier entry
+- `SessionManager.list(cwd)` — sessions for a directory
+- `SessionManager.listAll()` — all sessions across all projects
+
+### Event types
+`agent_start`, `agent_end`, `turn_start`, `turn_end`, `message_start`, `message_update` (with `assistantMessageEvent` deltas), `message_end`, `tool_execution_start`, `tool_execution_update`, `tool_execution_end`, `queue_update`, `compaction_start`, `compaction_end`, `auto_retry_start`, `auto_retry_end`, `extension_error`
+
+### Message queue semantics
+- `session.steer(text)` — delivered after current tool calls complete, before next LLM call
+- `session.followUp(text)` — delivered only when agent fully stops
+- `session.abort()` — cancel current run
+- `queue_update` event streams pending steering/followUp arrays
+
+### What Pi does NOT have built-in
+Pi intentionally has no: sub-agents, MCP, permission gates, plan mode, background bash. All are buildable via extensions. OpenPi must not assume these exist and must not fake them in the Pi layer.
+
+### Customizations (Pi's real names)
+| OpenPi UI label | Pi concept | Discovery path |
+|---|---|---|
+| Extensions | Extensions (TypeScript modules) | `~/.pi/agent/extensions/`, `.pi/extensions/` |
+| Skills | Skills (SKILL.md markdown) | `~/.pi/agent/skills/`, `.pi/skills/` |
+| Prompts | Prompt Templates (.md files) | `~/.pi/agent/prompts/`, `.pi/prompts/` |
+| Themes | Themes | `~/.pi/agent/themes/`, `.pi/themes/` |
+| Packages | Pi Packages (npm/git) | `settings.json` packages array |
+
+### Extension security
+Extensions are TypeScript modules that run with **full system permissions**. They can execute arbitrary code, call any Node API, and make network requests. Treat them like executable code — show provenance, require workspace trust, never silently install third-party packages.
+
+### Session stats (from `get_session_stats` RPC / `session.agent.state`)
+Token input/output/cacheRead/cacheWrite, cost, contextUsage (tokens, contextWindow, percent). These drive the token badges visible in the session list.
+
+---
+
+## Product Principles
+
+1. **Sessions are trees, not flat chats.** Visualize `parentId`, branches, compactions, labels, model changes (Pi’s native model).
+2. **Renderer renders; main decides.** IPC, Git, PTY, optional policy rails, secrets, SQLite — in main; **agent loop stays in Pi SDK**.
+3. **Human bottleneck by design.** Steer, follow-up, abort; review diffs and commits; slow down beats unchecked agent velocity.
+4. **Inspect everything surfaced to the model.** Tool cards, token/cost, session export, diagnostics — no hidden harness injection in the UI layer.
+5. **Customizations are first-class.** Extensions, skills, prompts, themes, packages — discover, trust, enable; Pi examples (e.g. permission gate) are **user choice**, not OpenPi’s default identity.
+6. **Local-first.** Offline-capable; no required cloud sync.
+7. **Extensions are executable.** Provenance before enablement; never silent install.
+8. **Terminal ≠ agent.** PTY is for the human; Pi bash tools are separate.
+
+---
+
+## Electron Security Baseline (mandatory, not optional)
+
+- `contextIsolation: true`
+- `nodeIntegration: false` in renderer
+- `sandbox: true` where practical
+- Narrow preload surface with explicit Zod-validated allowlist
+- IPC sender validation for all privileged handlers
+- Strict CSP
+- No renderer access to Node built-ins
+
+---
+
+## Phase 0 — Electron Shell + Pi SDK Bridge
+
+**Goal:** prove the Electron shell can host a Pi session and stream events to the renderer safely.
+
+Build:
+- Electron + React + Vite + Tailwind app shell
+- Secure preload bridge with typed, Zod-validated IPC channel map
+- `SessionHost` in Electron main: creates Pi `AgentSession`, pipes `AgentSessionEvent` stream to renderer via IPC, handles prompt/steer/followUp/abort commands
+- Basic agent conversation view: streaming text, thinking blocks, tool execution cards (name + expandable output)
+- Model selector using `ModelRegistry.getAvailable()`
+- Token/cost display from `turn_end` usage events
+- Abort button wired to `session.abort()`
+- Workspace folder picker (uses `cwd` for Pi session)
+
+Acceptance criteria:
+- User picks a folder, sends a prompt, sees streamed assistant response
+- Tool calls appear as cards (name, collapsible output)
+- Token usage and cost update after each turn
+- User can abort a running turn
+- Worker crash or SDK throw does not crash the app
+- Renderer has zero access to Node APIs
+- Every IPC payload is Zod-validated at receive
+
+Out of scope: session persistence, session list, customizations, terminal.
+
+---
+
+## Phase 1 — Workspace + Session Tree Browser
+
+**Goal:** build the sessions sidebar shown in the reference UI — workspace-grouped, with token badges, session names, timestamps.
+
+Build:
+- Workspace model in SQLite (Electron main): canonical resolved path, display name, last opened
+- Recent workspaces list + open new folder flow
+- Session index read-model in SQLite: scan `~/.pi/agent/sessions/`, extract header + last session_info + total tokens/cost + last message timestamp, upsert by session file path
+- Session list sidebar: workspace sections, session names (from `session_info` entries or first user message), token/cost badge, relative timestamp, active indicator
+- Resume existing session via `SessionManager.open(path)`
+- New session in current workspace
+- **Session list filter/sort popover** (triggered from `≡` icon in sessions header):
+  - Sort by Created (default, checkmarked) / Sort by Updated
+  - Group by Workspace (default, checkmarked) / Group by Time
+  - Show Recent Sessions (default) / Show All Sessions
+  - Collapse All Groups
+- Session search/filter by name
+- Git branch detection for active workspace (read-only, no staging)
+
+Acceptance criteria:
+- App reopens last workspace and its sessions on restart
+- Session list groups by workspace (default), with toggle to group by time
+- Sort by Created and Sort by Updated both work correctly
+- "Show Recent Sessions" filters to sessions from the last N days; "Show All Sessions" shows the full list
+- "Collapse All Groups" folds all workspace sections
+- Token/cost badges match Pi's own session stats
+- Duplicate/symlinked workspace paths do not create identity conflicts
+- Resuming a session restores the correct session file and continues the tree
+- Session tree structure is NOT flattened — parentId links are preserved in SQLite index for later tree view
+
+---
+
+## Phase 2 — Customizations Panel
+
+**Goal:** surface Pi's extensibility model (extensions, skills, prompts, themes, packages) with provenance, trust controls, and first-class resource creation.
+
+Build:
+- **Customizations modal/overlay** with sidebar nav: Extensions, Skills, Prompts, Themes, Packages — full-panel design with sidebar navigation
+- Sidebar shows count badges per resource type
+- **Model selector** at the top of the panel (shows active provider/model, allows switching within the panel)
+- **AI generation wizard**: natural-language description input at top (e.g. "Prefer concise commits, thorough reviews, and tested code") → auto-generates extension/skill/prompt file content as a starting point. OpenPi sends the description to the active Pi session as a structured prompt; the agent writes the resource files into the correct Pi directories.
+- Per-resource sections with descriptions and `New…` / `Browse…` actions:
+  - **Extensions**: define custom tools, event hooks, compaction logic — `New…` opens an editor scaffold (TypeScript with `ExtensionAPI` type stub)
+  - **Skills**: create SKILL.md files for domain workflows — `New…` with template
+  - **Prompts**: create `.md` prompt templates — `New…` with frontmatter scaffold
+  - **Themes**: theme JSON files — `New…`
+  - **Packages**: browse/install Pi Packages from npm/git — `Browse…` opens package search
+- Use Pi SDK `DefaultResourceLoader` to discover all resources; watch for filesystem changes and reload
+- Per-entry metadata: name, source path, scope (user/project), package origin, enabled/disabled toggle
+- Provenance badge: user-global vs project-local vs installed package
+- **Extension trust gate**: show source path + warning + require explicit confirmation before enabling any extension
+
+Acceptance criteria:
+- Count badges match actual discovered resources from Pi directories
+- AI wizard generates plausible resource file content via Pi session prompt; files land in correct Pi directories
+- Extensions from project-local paths vs global paths are visually distinct
+- Enabling a new extension shows source path and requires one-click confirmation
+- `New…` scaffolds open with correct file template in an embedded editor
+- Installing/uninstalling packages requires explicit user action (no silent installs)
+- Reload resources updates all counts without app restart
+
+---
+
+## Phase 3 — Agent Mode + Message Queue Semantics
+
+**Goal:** preserve Pi's steering/follow-up behavior in desktop UX.
+
+Build:
+- Visible message queue: steering queue entries and follow-up queue entries shown separately
+- Steer input: available while agent is running, sent via `session.steer()`
+- Follow-up input: queued for after agent stops, sent via `session.followUp()`
+- Queue state driven by `queue_update` events
+- Alt+Enter / keyboard shortcut to switch between steer and follow-up modes
+- Clear queue button
+- Pending message chips showing queued items
+- Abort button restores pending messages to input
+- Session tree view: navigate branches via `SessionManager.getTree()`, jump to entry, see compaction entries and branch summaries
+- `/tree` equivalent: select earlier entry, continue from there (via `session.navigateTree()`)
+- Fork session action (via `AgentSessionRuntime.fork()`)
+- Session name editor (via `set_session_name` / `pi.setSessionName()`)
+- Compaction status indicator (compaction_start/end events)
+
+Acceptance criteria:
+- User can send steering message while agent is mid-turn; it delivers after tool calls complete
+- Follow-up appears in queue and delivers after agent stops
+- Queue state is visible and clearable
+- Session tree view shows parent/child relationships, not flat chat
+- Forking creates a new session file with correct parentSession reference
+- Compaction events are surfaced (e.g., "context compacted" entry in conversation)
+- Abort clears pending queue to input field
+
+---
+
+## Phase 4 — Terminal Pane
+
+**Goal:** production-quality shell terminal as a **bottom panel**, kept strictly separate from agent mode.
+
+### Layout
+
+The terminal lives in a **resizable bottom panel** below the agent conversation area — not a side-by-side pane. This matches the reference screenshot layout.
+
+- Vertical split: agent conversation (top, flex) + terminal panel (bottom, resizable via drag handle)
+- Panel has two tabs: **`Output`** and **`Terminal`**
+- **`Output` tab**: streams Pi SDK stdout/stderr and OpenPi app logs (extension errors, SDK warnings, IPC diagnostics). Read-only. Auto-scrolls.
+- **`Terminal` tab**: interactive shell (xterm.js + node-pty)
+- Tab bar (top-right of panel): active tab name (e.g. `zsh - copilot-proxy`) + `+` new terminal + split dropdown + detach + close tab + close panel buttons
+- Panel can be fully hidden (keyboard shortcut) and restored
+
+Build:
+- xterm.js terminal with fit/webLinks/search addons
+- node-pty PTY lifecycle in Electron main: spawn, resize, write, close
+- Shell auto-detection (user's default shell from env)
+- Copy/paste/right-click context menu
+- Multiple terminal instances (tabs) with per-tab title from process cwd
+- Resizable split panel (store height in SQLite prefs; restore on relaunch)
+- **`Output` tab**: subscribe to Pi SDK `extension_error` events and app-level IPC error channel; line-buffered display with timestamp prefix
+- Command/output block capture: group command + output + exit code + cwd + timestamp
+- Blocks stored in SQLite for session history
+- Terminal mode is a distinct mode from Agent Mode — shell terminal is not a Pi input surface
+
+Acceptance criteria:
+- Terminal opens in bottom panel (not a modal or side pane)
+- Output tab shows Pi SDK extension_error events and app logs in real time
+- PTY resizes correctly when panel is resized
+- Panel height persists across app restarts
+- Multiple terminal tabs each spawn an independent PTY
+- Terminal process exits cleanly when tab closes
+- Terminal pane has zero knowledge of Pi session state or agent events
+
+---
+
+## Phase 5 — Git Source Control Panel + Diff Viewer
+
+**Goal:** make agent file edits visible, reviewable, and committable — persistent right panel + inline split diff.
+
+### Git Source Control Panel (persistent right panel)
+
+This panel is always visible alongside the conversation, not just post-agent-run:
+
+Build:
+- **"Changes" tab**: live `git status` watch via `chokidar` on the workspace `.git` directory
+- File list with per-file: relative path, parent directory, status badge (M = modified, A = added, D = deleted, R = renamed), `+N -N` line-count delta
+- **Branch Changes** header: total `+N -N` across all changed files
+- File click → opens split-pane diff viewer in the center panel
+- **Commit workflow** (all executed in Electron main, never renderer):
+  - Stage individual files or all files
+  - Commit message input
+  - `Commit` button → runs `git add <specific-files> && git commit -m "..."` via Electron main
+  - Commit dropdown: Commit, Commit & Push, Amend
+- **"Files" tab**: project file tree browser
+- All git mutations (stage, commit, push, revert) run exclusively in Electron main via `simple-git` or direct child_process — never via Pi tools, Pi SDK, or renderer code
+
+### Split-Pane Diff Viewer (center panel, activated by file click)
+
+Build:
+- **Side-by-side split view**: old (left) + new (right) columns — matching the reference screenshot
+- Syntax-highlighted code using workspace language detection
+- **"N of M" file navigation** with ← → arrows cycling through all changed files in order
+- Diff lines: red for removed, green for added, neutral for context lines
+- Collapsed sections for large unchanged regions (e.g. `26 hidden lines`)
+- Hunk-level accept/reject: UI collects intent; Electron main executes `git apply` or `git checkout -- <file>`
+- Diff computation in Electron main via `simple-git diff`, sends structured hunk data to renderer — never raw git output
+- `@pierre/diffs` renders hunk blocks; swap point is the adapter between hunk data and renderer
+- Session-linked diff: agent run → changed files list auto-updates the panel
+
+Acceptance criteria:
+- Changes panel updates within 1s of a file write in the workspace
+- File badges (M/A/D) and `+N -N` counts match `git diff --stat` output
+- Clicking a file opens its split-pane diff in the center panel
+- `N of M` navigation cycles through all changed files in order
+- Commit workflow stages only the specified files — no accidental `git add .`
+- Renderer never calls git directly; all mutations go through Electron main IPC
+- `@pierre/diffs` can be swapped via a local adapter without touching git logic
+- Hunk accept/reject correctly applies or reverts the specific hunk
+
+### Comprehensive Git Workflow Roadmap (Zed-style reference, adapted)
+
+**Goal:** make OpenPi's Git surface mature enough for agent-assisted development: inspect history, understand branch/remote state, review agent edits, stage safely, commit cleanly, and sync deliberately without leaving the workbench. Zed is the interaction reference, but OpenPi must adapt it around agent safety, main-owned Git authority, and review-before-commit workflows.
+
+**Brutal screenshot audit — what is worth copying:**
+- Zed's Git graph works because history, branch labels, author/date/short SHA, selected commit details, changed-file list, and `View on GitHub` are visible in one flow; OpenPi needs that same traceability before users trust agent commits.
+- Branch and stash pickers are compact and keyboard-friendly: `Branches` / `Stash` tabs, search-first switching, current-branch checkmark, remote rows, and empty stash state. OpenPi should copy the workflow, not the exact visual density.
+- The right source-control dock has strong state signaling: empty `No changes to commit`, disabled `Stage All`, branch chip, fetch/sync dropdown, commit message box, and commit-mode dropdown. OpenPi should keep these affordances because they reduce accidental Git actions.
+- Remote operations are explicit menu choices (`Fetch`, `Fetch From`, `Pull`, `Pull (Rebase)`, `Push`, `Push To`, `Force Push`) with shortcuts shown. OpenPi should expose the choices but gate destructive/high-risk actions.
+- Commit actions include `Commit Tracked`, `Amend`, and `Signoff`; OpenPi should support these as deliberate modes only after staged/tracked file semantics are clear.
+
+**What not to copy blindly:**
+- Do not turn OpenPi into a full Zed/VS Code clone: no broad source editor, no always-primary history graph, and no Git feature that competes with the agent conversation unless it improves review/commit safety.
+- Do not expose `Force Push`, checkout, reset, discard, amend, or rebase as one-click actions; require confirmation, clear affected branch/remote labels, and main-process policy checks.
+- Do not let renderer code compute Git truth or execute Git commands. Renderer shows intent only; Electron main owns status, refs, diffs, staging, commits, sync, and conflict detection.
+- Do not hide empty/error states. `No changes`, `No stashes`, detached HEAD, missing upstream, merge/rebase in progress, and auth failures need explicit UI states.
+
+**Build in thin slices:**
+1. **Git read model v2:** main-owned snapshot containing worktree status, staged vs unstaged files, branch, upstream, ahead/behind counts, remotes, tags, stash count, merge/rebase/cherry-pick state, and last fetch time.
+2. **Source-control panel v2:** grouped `Staged` / `Unstaged` / `Untracked` sections, per-file stage/unstage/discard intent buttons, `Stage All` disabled when unsafe, empty-state copy, and visible branch/upstream/ahead-behind status.
+3. **Commit composer v2:** commit summary/body fields, author preview, signoff toggle, amend mode, commit tracked vs commit staged distinction, validation for empty messages/no staged files, and optional AI draft commit message based on the selected diff.
+4. **Remote sync menu:** fetch, fetch-from, pull, pull-rebase, push, push-to, and force-push entries with disabled states, shortcut hints, progress output, and protected-branch/high-risk confirmation gates.
+5. **Branch/stash picker:** search-first branch switcher with local/remote grouping, current branch checkmark, create branch action, checkout confirmation for dirty worktrees, stash list/apply/pop/drop with empty/error states.
+6. **History graph:** searchable commit list with simple graph lanes, branch/remote labels, author/date/short SHA columns, selected commit details, changed files with stats, and GitHub/open-remote links when a remote URL is recognized.
+7. **Review-first diff integration:** selected history commit or changed file opens the split diff viewer; hunk stage/unstage/revert operates through main-owned patch application with preview and rollback on failure.
+8. **Conflict and operation states:** show merge/rebase/cherry-pick in progress, conflicted files, continue/abort intent buttons, and clear blockers instead of pretending normal commit flow still applies.
+9. **Agent-aware Git workflow:** after a Pi turn modifies files, pin the changed-file set, offer `Review agent changes`, optionally generate a commit message from the diff, and never commit files outside the user's selected scope.
+
+**Acceptance criteria:**
+- Worktree status matches `git status --porcelain=v2 --branch` and staged/unstaged sections match `git diff --name-status` / `git diff --cached --name-status` fixture repos.
+- Ahead/behind, upstream, remotes, and branch labels match `git branch -vv` and `git for-each-ref` fixtures, including detached HEAD and no-upstream cases.
+- Remote sync actions surface progress and failures; force push, rebase, reset/discard, and checkout with dirty worktree require explicit confirmation.
+- Commit actions never use `git add .` or `git add -A`; tests assert only selected paths are staged or committed.
+- History graph can open selected commit details and changed-file diffs without blocking the live source-control panel.
+- Stash and branch pickers have keyboard search, empty states, and safe dirty-worktree behavior.
+- Agent-generated commit messages are suggestions only; user can inspect diff and edit before committing.
+- Renderer has no Git execution path; all Git tests exercise Electron-main modules or pure adapters with fixture repos.
+
+---
+
+## Phase 6 — Trust, Policy, and Release Hardening
+
+**Status:** ✅ Implemented (9/10 — see blocker below). Build slices 1–9 are done: workspace trust model, resource provenance inventory, extension/package enablement gates, protected path policy, high-risk mutation confirmation, secret storage and redaction, settings/capability surface, diagnostics/export bundle, and SQLite durability/startup safety. All live in `electron/protectedPaths.ts`, `electron/secretRedact.ts`, `electron/customizations.ts`, `electron/sessionIndex.ts`, and their IPC handlers in `electron/main.ts`.
+
+**Remaining blocker:** slice 10 (release signing/notarization) requires Apple Developer secrets and a Windows signing plan — secrets that OpenPi cannot provision in code. CI infra is ready (`.github/workflows/release.yml:76-80`); the org needs to supply APPLE_ID, CSC_LINK, etc. The roadmap will be updated when signing is live.
+
+---
+
+## Phase 7 — Inspect, Review, Polish
+
+**Goal:** polish the **human-facing** workbench — legibility, review gates, evidence — not parity with Kun/DODO/senpi feature lists. Phase 6 policy is shipped; Phase 7 is **quality and agency**.
+
+**Priority order** (do higher items before cosmetic parity):
+
+| P | Slice | Why |
+|---|---|---|
+| **P0** | **Automated tests** | `npm test` covers IPC, session index, PTY, permission gates; expand Vitest where gaps remain. |
+| **P0** | **Unified Review tab MVP** ✅ | Human quality gate after agent writes: Review source dropdown for Git changes vs Last turn changes, snapshot-backed file accordions, Keep/Revert/Revert all, without blocking Pi’s tool loop. |
+| **P0** | **Live token/cost per turn** | Inspectability during streaming, not only post-`agent_end`. |
+| **P1** | **Session map v2** | Pi’s tree model visible: branches, compaction, labels, navigate/fork. |
+| **P1** | **Subagent/task card polish** | Expand/collapse, abort — UI on existing OpenPi subagent tools; don’t add new agent runtimes. |
+| **P1** | **Concurrent chats** ✅ | Isolated workers, thread-scoped state, retained background progress, capacity protection, and visible running status. |
+| **P1** | **Operational confidence** | Unified attention, recoverable handoff, project health, bounded receipts, and opt-in meaningful mobile notifications. |
+| **P2** | **Workbench context bridge** | cwd / visible file / terminal snippet for steering — narrow scope. |
+| **P2** | **Auto-updater** ✅ | `electron-updater` is wired; broad rollout remains gated on signing (Phase 6 #10). |
+
+Build notes:
+1. **Testing strategy execution** — IPC Zod roundtrips, fake `AgentSession` fixtures, SQLite upserts, PTY smoke, permission tests in Vitest.
+2. **Unified Review MVP** — shipped as a Review tab with Git changes / Last turn changes sources. Last-turn changes are snapshot-backed, coalesced per file, rendered as expandable file rows with proper diffs and Keep/Revert/Revert all. Review diffs now support OpenCode-style line comments: hover `+`, content-row click/drag selection, multi-line highlight, saved annotations, composer chips, and structured `<file_comment>` prompt context. Later work: hunk-level review and richer merge UI.
+3. **Live token/cost per turn** — conversation header during `message_update` / `turn_end`.
+4. **Session map v2** — tree UI over JSONL `parentId` / compaction entries.
+5. **Subagent/task cards** — richer cards for `Agent` / task tooling already in use.
+7. **Context bridge** — optional composer attachment of “what user is viewing.”
+8. **Auto-updater** — `electron-updater` wired to release channel.
+
+Acceptance criteria:
+- `npm test` green for IPC, session index, PTY, permission gates (expand suites as needed).
+- Agent tool edits can be reviewed in the unified Review tab as Last turn changes with safe snapshot-backed Keep/Revert/Revert all (P0 MVP shipped); diff line comments preserve selected file snippets as structured prompt context; hunk-level/pre-apply review remains future polish.
+- Turn-level token/cost visible while streaming (P0).
+- Session tree navigable with fork actions (P1).
+- No new features justified only by external “Codex replacement” or Kun stacks.
+
+---
+
+## Testing Strategy
+
+Each phase gets the smallest reliable verification for its slice.
+
+| Layer | Tests |
+|---|---|
+| IPC contracts | Zod schema roundtrip tests for every channel |
+| Pi SDK integration | Fake `AgentSession` with deterministic event fixtures |
+| Session index | SQLite upsert/query tests with fixture JSONL files |
+| Renderer | Component tests for critical state (streaming, queue, tool cards) |
+| PTY | Smoke tests: spawn shell, echo command, resize, exit |
+| Diff/patch | Unit tests with fixture repos; accept/reject via git apply |
+| Permission | Gate tests: blocked paths, destructive command detection |
+| E2E | Playwright: open workspace → prompt → see tool cards → diff |
+
+---
+
+## Non-Goals Until Proven Necessary
+
+- **Second agent runtime** (Kun `serve`, custom HTTP loops) or senpi-style fork of `pi-coding-agent`
+- **Requirement-first / SDD** product wizards (`.kunsdd`-style) as default workflow
+- **“Official extension stack”** wizards marketing Codex/Kun parity
+- **Write mode**, **phone/IM agents**, media generation workbenches
+- Subprocess RPC isolation for Pi SDK (only if isolation is proven necessary)
+- Cloud sync or collaboration
+- Curated plugin marketplace (discovery UI is fine; marketplace is not)
+- Full IDE replacement (CM6 editor ≠ VS Code)
+- Custom Rust UI renderer
+- Mobile
+- Scheduler / cloud agents
+- Automatic third-party package installation
+- Rewriting Pi's agent loop, plan mode, todos, or MCP inside OpenPi main
+- Forking Warp or OpenWarp

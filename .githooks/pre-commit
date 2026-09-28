@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# pre-commit — lint check for OpenPi
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+echo "--- Biome lint check ---"
+npx biome check .

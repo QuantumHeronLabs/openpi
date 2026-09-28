@@ -1,0 +1,675 @@
+{
+  "fixtureVersion": 12,
+  "project": {
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "displayName": "Personalpage",
+    "executionKind": "local",
+    "available": true,
+    "canCreate": true,
+    "canCreateWorktree": false,
+    "lastActivityAt": "2026-08-05T13:00:00.000Z",
+    "branch": "main",
+    "dirtyState": "modified",
+    "activeSessionCount": 1,
+    "attentionCount": 1,
+    "createIntents": ["ask", "plan"],
+    "workspaceCapabilities": ["tree", "search", "file.read", "file.save"],
+    "gitCapabilities": ["status", "diff", "stage", "unstage", "commit", "push"]
+  },
+  "thread": {
+    "threadId": "22222222-2222-4222-8222-222222222222",
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "title": "Review the mobile contract",
+    "mode": "ask",
+    "createdAt": "2026-08-05T12:00:00.000Z",
+    "updatedAt": "2026-08-05T13:00:00.000Z",
+    "pinned": true,
+    "archived": false,
+    "publicStatus": "needs_input",
+    "capabilities": ["threads:read", "threads:prompt", "review:read"],
+    "lifecycle": "waiting_approval",
+    "activity": {
+      "kind": "approval",
+      "state": "running",
+      "count": 1,
+      "at": "2026-08-05T13:00:00.000Z"
+    },
+    "reviewSummary": {
+      "files": 1,
+      "addedLines": 4,
+      "removedLines": 1
+    },
+    "actionContext": {
+      "epoch": 2,
+      "revision": 7,
+      "actions": ["review"]
+    }
+  },
+  "snapshot": {
+    "threadId": "22222222-2222-4222-8222-222222222222",
+    "epoch": 2,
+    "revision": 7,
+    "mode": "ask",
+    "messages": [
+      {
+        "messageId": "22222222-2222-4222-8222-222222222222:0",
+        "role": "assistant",
+        "text": "Desktop approval is required before continuing.",
+        "truncated": false,
+        "at": "2026-08-05T13:00:00.000Z"
+      }
+    ],
+    "queueCounts": {
+      "steering": 0,
+      "followUp": 1
+    },
+    "publicStatus": "needs_input",
+    "lifecycle": "waiting_approval",
+    "pendingInput": {
+      "kind": "approval",
+      "prompt": "Review this request on Desktop.",
+      "expectedRunStateVersion": 4
+    },
+    "goalSummary": null,
+    "attentionSummary": "Review this request on Desktop.",
+    "reviewSummary": {
+      "files": 1,
+      "addedLines": 4,
+      "removedLines": 1,
+      "items": [
+        {
+          "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "path": "src/mobile/Protocol.kt",
+          "status": "modified",
+          "addedLines": 4,
+          "removedLines": 1
+        }
+      ]
+    },
+    "capabilities": ["threads:read", "threads:prompt", "review:read"],
+    "activity": [
+      {
+        "kind": "verification",
+        "state": "succeeded",
+        "count": 2,
+        "at": "2026-08-05T12:59:00.000Z"
+      },
+      {
+        "kind": "approval",
+        "state": "running",
+        "count": 1,
+        "at": "2026-08-05T13:00:00.000Z"
+      }
+    ],
+    "authority": "desktop_policy",
+    "currentModel": {
+      "id": "model-opaque-1",
+      "name": "OpenPi Model",
+      "provider": "openai",
+      "reasoning": true,
+      "contextWindow": 128000
+    },
+    "thinkingLevel": "medium",
+    "cursor": 42
+  },
+  "modelSelectionRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "99990000-0000-4000-8000-000000000023",
+    "threadId": "22222222-2222-4222-8222-222222222222",
+    "expectedEpoch": 2,
+    "expectedRevision": 7,
+    "payload": {
+      "op": "model.select",
+      "provider": "openai",
+      "modelId": "model-opaque-1"
+    }
+  },
+  "modelSelectionReceipt": {
+    "accepted": true,
+    "kind": "model_selection",
+    "status": "applied",
+    "threadId": "22222222-2222-4222-8222-222222222222",
+    "epoch": 2,
+    "revision": 8,
+    "requested": {
+      "provider": "openai",
+      "id": "model-opaque-1"
+    },
+    "applied": {
+      "id": "model-opaque-1",
+      "name": "OpenPi Model",
+      "provider": "openai",
+      "reasoning": true,
+      "contextWindow": 128000
+    },
+    "thinkingLevel": "medium",
+    "completedAt": "2026-08-05T13:00:01.000Z"
+  },
+  "overview": {
+    "generatedAt": "2026-08-05T13:00:00.000Z",
+    "active": [
+      {
+        "threadId": "22222222-2222-4222-8222-222222222222",
+        "projectId": "11111111-1111-4111-8111-111111111111",
+        "title": "Review the mobile contract",
+        "mode": "ask",
+        "createdAt": "2026-08-05T12:00:00.000Z",
+        "updatedAt": "2026-08-05T13:00:00.000Z",
+        "pinned": true,
+        "archived": false,
+        "publicStatus": "needs_input",
+        "capabilities": ["threads:read", "threads:prompt", "review:read"],
+        "lifecycle": "waiting_approval",
+        "activity": {
+          "kind": "approval",
+          "state": "running",
+          "count": 1,
+          "at": "2026-08-05T13:00:00.000Z"
+        },
+        "reviewSummary": {
+          "files": 1,
+          "addedLines": 4,
+          "removedLines": 1
+        },
+        "actionContext": {
+          "epoch": 2,
+          "revision": 7,
+          "actions": ["review"]
+        }
+      }
+    ],
+    "recent": []
+  },
+  "factory": {
+    "items": [
+      {
+        "groupId": "99999999-9999-4999-8999-999999999999",
+        "candidateCount": 1,
+        "totalCapUsd": 1,
+        "updatedAt": "2026-08-05T13:00:00.000Z",
+        "candidates": [
+          {
+            "candidateId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+            "roster": "deepestseek",
+            "state": "completed",
+            "capUsd": 1,
+            "spendUsd": 0.12,
+            "dirtyChangeCount": 1,
+            "elapsedMs": 60000,
+            "reviewReady": true
+          }
+        ]
+      }
+    ]
+  },
+  "services": {
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "revision": "1111111111111111111111111111111111111111111111111111111111111111",
+    "items": [
+      {
+        "serviceId": "12121212-1212-4212-8212-121212121212",
+        "name": "Project preview",
+        "state": "running",
+        "url": "https://preview.example-tailnet.ts.net/app",
+        "updatedAt": "2026-08-05T13:00:00.000Z"
+      }
+    ]
+  },
+  "factoryRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "13131313-1313-4313-8313-131313131313",
+    "payload": { "op": "factory.list" }
+  },
+  "servicesRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "14141414-1414-4414-8414-141414141414",
+    "payload": {
+      "op": "services.list",
+      "projectId": "11111111-1111-4111-8111-111111111111"
+    }
+  },
+  "search": {
+    "items": [
+      {
+        "kind": "project",
+        "project": {
+          "projectId": "11111111-1111-4111-8111-111111111111",
+          "displayName": "Personalpage",
+          "executionKind": "local",
+          "available": true,
+          "canCreate": true,
+          "createIntents": ["ask", "plan"],
+          "workspaceCapabilities": ["tree", "search", "file.read", "file.save"],
+          "gitCapabilities": ["status", "diff", "stage", "unstage", "commit", "push"]
+        }
+      },
+      {
+        "kind": "thread",
+        "projectName": "Personalpage",
+        "thread": {
+          "threadId": "22222222-2222-4222-8222-222222222222",
+          "projectId": "11111111-1111-4111-8111-111111111111",
+          "title": "Review the mobile contract",
+          "mode": "ask",
+          "createdAt": "2026-08-05T12:00:00.000Z",
+          "updatedAt": "2026-08-05T13:00:00.000Z",
+          "pinned": true,
+          "archived": false,
+          "publicStatus": "needs_input",
+          "capabilities": ["threads:read", "threads:prompt", "review:read"],
+          "lifecycle": "waiting_approval",
+          "actionContext": {
+            "epoch": 2,
+            "revision": 7,
+            "actions": ["review"]
+          }
+        }
+      }
+    ],
+    "nextCursor": null
+  },
+  "workspaceTree": {
+    "items": [
+      {
+        "resourceId": "99990000-0000-4000-8000-000000000001",
+        "displayPath": "src",
+        "kind": "directory",
+        "capabilities": ["tree"]
+      },
+      {
+        "resourceId": "99990000-0000-4000-8000-000000000002",
+        "displayPath": "src/mobile/Protocol.kt",
+        "kind": "file",
+        "size": 35,
+        "revision": "7a2e4163ddbacc629c0e8564969cbd2075d7d601d891a617ddfcf52b9f25e883",
+        "capabilities": ["read"]
+      }
+    ],
+    "nextCursor": "dddddddd-dddd-4ddd-8ddd-dddddddddddd"
+  },
+  "workspaceSearch": {
+    "items": [
+      {
+        "resource": {
+          "resourceId": "99990000-0000-4000-8000-000000000002",
+          "displayPath": "src/mobile/Protocol.kt",
+          "kind": "file",
+          "size": 35,
+          "revision": "7a2e4163ddbacc629c0e8564969cbd2075d7d601d891a617ddfcf52b9f25e883",
+          "capabilities": ["read"]
+        },
+        "snippet": "package dev.openpi.mobile.protocol"
+      }
+    ],
+    "nextCursor": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+    "truncated": false
+  },
+  "workspaceFileRead": {
+    "resourceId": "99990000-0000-4000-8000-000000000002",
+    "displayPath": "src/mobile/Protocol.kt",
+    "content": "package dev.openpi.mobile.protocol\n",
+    "offset": 0,
+    "nextOffset": null,
+    "size": 35,
+    "revision": "7a2e4163ddbacc629c0e8564969cbd2075d7d601d891a617ddfcf52b9f25e883",
+    "eof": true
+  },
+  "workspaceFileSaveBegin": {
+    "uploadId": "99990000-0000-4000-8000-000000000003",
+    "resourceId": "99990000-0000-4000-8000-000000000002",
+    "displayPath": "src/mobile/Protocol.kt",
+    "size": 44,
+    "baseHash": "7a2e4163ddbacc629c0e8564969cbd2075d7d601d891a617ddfcf52b9f25e883",
+    "finalHash": "ff9ef8833c6d98deeeca63846abcbef579f35dfbf9f23f0f70f5fadb5aee4dde",
+    "receivedBytes": 0,
+    "nextSequence": 0
+  },
+  "workspaceFileSaveChunk": {
+    "uploadId": "99990000-0000-4000-8000-000000000003",
+    "receivedBytes": 44,
+    "size": 44,
+    "nextSequence": 1
+  },
+  "workspaceFileSaveCommit": {
+    "receiptId": "99990000-0000-4000-8000-000000000004",
+    "resourceId": "99990000-0000-4000-8000-000000000002",
+    "displayPath": "src/mobile/Protocol.kt",
+    "size": 44,
+    "revision": "ff9ef8833c6d98deeeca63846abcbef579f35dfbf9f23f0f70f5fadb5aee4dde",
+    "finalHash": "ff9ef8833c6d98deeeca63846abcbef579f35dfbf9f23f0f70f5fadb5aee4dde"
+  },
+  "workspaceFileSaveCancel": {
+    "uploadId": "99990000-0000-4000-8000-000000000003",
+    "cancelled": true
+  },
+  "gitStatus": {
+    "branch": "feature/mobile-review",
+    "isDetached": false,
+    "area": "unstaged",
+    "statusRevision": "1111111111111111111111111111111111111111111111111111111111111111",
+    "items": [
+      {
+        "changeId": "99990000-0000-4000-8000-000000000005",
+        "displayPath": "src/mobile/GitCodec.kt",
+        "status": "M",
+        "area": "unstaged",
+        "addedLines": 5,
+        "removedLines": 1,
+        "diffAvailable": true
+      }
+    ],
+    "nextCursor": null,
+    "truncated": false
+  },
+  "gitDiff": {
+    "changeId": "99990000-0000-4000-8000-000000000005",
+    "displayPath": "src/mobile/GitCodec.kt",
+    "area": "unstaged",
+    "statusRevision": "1111111111111111111111111111111111111111111111111111111111111111",
+    "diff": "diff --git a/src/mobile/GitCodec.kt b/src/mobile/GitCodec.kt\n--- a/src/mobile/GitCodec.kt\n+++ b/src/mobile/GitCodec.kt\n@@ -1 +1 @@\n-old\n+new",
+    "truncated": false,
+    "diffHash": "38ffeb2fd0d379e0a98a61ffafe0db97ad7d574aa377cae4d8e79f0fd1ce395c"
+  },
+  "gitStage": {
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "operation": "stage",
+    "changeIds": ["99990000-0000-4000-8000-000000000005"],
+    "statusRevision": "2222222222222222222222222222222222222222222222222222222222222222"
+  },
+  "gitCommitPreview": {
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "branch": "feature/mobile-review",
+    "isDetached": false,
+    "statusRevision": "2222222222222222222222222222222222222222222222222222222222222222",
+    "stagedSetDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+    "items": [
+      {
+        "changeId": "99990000-0000-4000-8000-000000000005",
+        "displayPath": "src/mobile/GitCodec.kt"
+      }
+    ]
+  },
+  "gitCommitReceipt": {
+    "state": "awaiting_approval",
+    "receiptId": "99990000-0000-4000-8000-000000000012",
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "approvalId": "99990000-0000-4000-8000-000000000013",
+    "expiresAt": "2026-08-05T13:01:00.000Z"
+  },
+  "gitStatusRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "99990000-0000-4000-8000-000000000006",
+    "payload": {
+      "op": "git.status",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "area": "unstaged",
+      "expectedStatusRevision": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  },
+  "gitDiffRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "99990000-0000-4000-8000-000000000007",
+    "payload": {
+      "op": "git.diff",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "changeId": "99990000-0000-4000-8000-000000000005",
+      "expectedStatusRevision": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  },
+  "gitStageRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "99990000-0000-4000-8000-000000000009",
+    "payload": {
+      "op": "git.stage",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "changeIds": ["99990000-0000-4000-8000-000000000005"],
+      "expectedStatusRevision": "1111111111111111111111111111111111111111111111111111111111111111"
+    }
+  },
+  "gitUnstageRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "99990000-0000-4000-8000-000000000010",
+    "payload": {
+      "op": "git.unstage",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "changeIds": ["99990000-0000-4000-8000-000000000011"],
+      "expectedStatusRevision": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  },
+  "gitCommitPreviewRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "99990000-0000-4000-8000-000000000014",
+    "payload": {
+      "op": "git.commit.preview",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "expectedStatusRevision": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  },
+  "gitCommitRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "99990000-0000-4000-8000-000000000015",
+    "payload": {
+      "op": "git.commit",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "changeIds": ["99990000-0000-4000-8000-000000000005"],
+      "expectedStatusRevision": "2222222222222222222222222222222222222222222222222222222222222222",
+      "expectedStagedSetDigest": "3333333333333333333333333333333333333333333333333333333333333333",
+      "message": "Commit mobile Git staging"
+    }
+  },
+  "gitCommitReceiptRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "99990000-0000-4000-8000-000000000016",
+    "payload": {
+      "op": "git.commit.receipt",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "receiptId": "99990000-0000-4000-8000-000000000012"
+    }
+  },
+  "gitPushReceipt": {
+    "state": "awaiting_approval",
+    "receiptId": "99990000-0000-4000-8000-000000000018",
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "branch": "feature/mobile-review",
+    "commitId": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "approvalId": "99990000-0000-4000-8000-000000000019",
+    "expiresAt": "2026-08-05T13:01:00.000Z"
+  },
+  "gitPushRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "99990000-0000-4000-8000-000000000020",
+    "payload": {
+      "op": "git.push",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "expectedStatusRevision": "2222222222222222222222222222222222222222222222222222222222222222"
+    }
+  },
+  "gitPushReceiptRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "99990000-0000-4000-8000-000000000021",
+    "payload": {
+      "op": "git.push.receipt",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "receiptId": "99990000-0000-4000-8000-000000000018"
+    }
+  },
+  "gitStaleError": {
+    "protocolVersion": 2,
+    "kind": "error",
+    "requestId": "99990000-0000-4000-8000-000000000008",
+    "serverInstanceId": "66666666-6666-4666-8666-666666666666",
+    "payload": {
+      "code": "stale_git",
+      "message": "Git changes on Desktop. Refresh and review the current changes."
+    }
+  },
+  "operation": {
+    "operationId": "33333333-3333-4333-8333-333333333333",
+    "kind": "thread.create",
+    "state": "failed",
+    "message": "Prompt startup failed; retry from the created chat.",
+    "threadId": "22222222-2222-4222-8222-222222222222"
+  },
+  "createRequest": {
+    "protocolVersion": 2,
+    "kind": "request",
+    "requestId": "44444444-4444-4444-8444-444444444444",
+    "payload": {
+      "op": "thread.create",
+      "projectId": "11111111-1111-4111-8111-111111111111",
+      "intent": "run",
+      "initialPrompt": "Run the verification suite.",
+      "checkout": "current"
+    }
+  },
+  "authenticated": {
+    "protocolVersion": 2,
+    "serverInstanceId": "66666666-6666-4666-8666-666666666666",
+    "deviceId": "88888888-8888-4888-8888-888888888888",
+    "scopes": [
+      "threads:read",
+      "workspace:read",
+      "workspace:write",
+      "git:read",
+      "git:stage",
+      "git:commit",
+      "git:push",
+      "approvals:v2",
+      "agent:tools"
+    ],
+    "features": ["editor_grants_v1", "approval_v2", "factory_read_v1", "service_links_v1"]
+  },
+  "clientAuth": {
+    "kind": "auth",
+    "clientFeatures": [
+      "workspace_save_v1",
+      "git_stage_v1",
+      "git_commit_v1",
+      "git_push_v1",
+      "factory_read_v1",
+      "service_links_v1"
+    ]
+  },
+  "scopeUpgradeEnrollment": {
+    "enrollmentId": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    "serverInstanceId": "66666666-6666-4666-8666-666666666666",
+    "hostId": "77777777-7777-4777-8777-777777777777",
+    "deviceId": "88888888-8888-4888-8888-888888888888",
+    "nonce": "abcdefghijklmnopqrstuvwxyzABCDEF",
+    "scopes": ["workspace:read", "git:read", "agent:tools"],
+    "issuedAt": "2026-08-05T12:58:00.000Z",
+    "expiresAt": "2026-08-05T13:00:00.000Z"
+  },
+  "scopeUpgradeOffer": {
+    "offerId": "55555555-5555-4555-8555-555555555555",
+    "serverInstanceId": "66666666-6666-4666-8666-666666666666",
+    "hostId": "77777777-7777-4777-8777-777777777777",
+    "deviceId": "88888888-8888-4888-8888-888888888888",
+    "nonce": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
+    "keyId": "0123456789abcdef01234567",
+    "scopes": ["workspace:read", "git:read", "agent:tools"],
+    "issuedAt": "2026-08-05T13:00:00.000Z",
+    "expiresAt": "2026-08-05T13:02:00.000Z"
+  },
+  "scopeUpgradePending": {
+    "kind": "offer",
+    "offer": {
+      "offerId": "55555555-5555-4555-8555-555555555555",
+      "serverInstanceId": "66666666-6666-4666-8666-666666666666",
+      "hostId": "77777777-7777-4777-8777-777777777777",
+      "deviceId": "88888888-8888-4888-8888-888888888888",
+      "nonce": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdef",
+      "keyId": "0123456789abcdef01234567",
+      "scopes": ["workspace:read", "git:read", "agent:tools"],
+      "issuedAt": "2026-08-05T13:00:00.000Z",
+      "expiresAt": "2026-08-05T13:02:00.000Z"
+    }
+  },
+  "approvalV2Challenge": {
+    "challengeId": "99999999-9999-4999-8999-999999999999",
+    "approvalId": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    "serverInstanceId": "66666666-6666-4666-8666-666666666666",
+    "hostId": "77777777-7777-4777-8777-777777777777",
+    "deviceId": "88888888-8888-4888-8888-888888888888",
+    "keyId": "0123456789abcdef01234567",
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "threadId": "22222222-2222-4222-8222-222222222222",
+    "surface": "thread",
+    "origin": "desktop",
+    "epoch": 2,
+    "revision": 7,
+    "operationKind": "git.commit",
+    "operationHash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+    "decision": "approve",
+    "issuedAt": "2026-08-05T13:00:00.000Z",
+    "expiresAt": "2026-08-05T13:01:00.000Z"
+  },
+  "gitCommitApprovalV2Challenge": {
+    "challengeId": "99990000-0000-4000-8000-000000000017",
+    "approvalId": "99990000-0000-4000-8000-000000000013",
+    "serverInstanceId": "66666666-6666-4666-8666-666666666666",
+    "hostId": "77777777-7777-4777-8777-777777777777",
+    "deviceId": "88888888-8888-4888-8888-888888888888",
+    "keyId": "0123456789abcdef01234567",
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "threadId": null,
+    "surface": "git_changes",
+    "origin": "mobile",
+    "epoch": 0,
+    "revision": 0,
+    "operationKind": "git.commit",
+    "operationHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "decision": "approve",
+    "issuedAt": "2026-08-05T13:00:00.000Z",
+    "expiresAt": "2026-08-05T13:01:00.000Z"
+  },
+  "gitPushApprovalV2Challenge": {
+    "challengeId": "99990000-0000-4000-8000-000000000022",
+    "approvalId": "99990000-0000-4000-8000-000000000019",
+    "serverInstanceId": "66666666-6666-4666-8666-666666666666",
+    "hostId": "77777777-7777-4777-8777-777777777777",
+    "deviceId": "88888888-8888-4888-8888-888888888888",
+    "keyId": "0123456789abcdef01234567",
+    "projectId": "11111111-1111-4111-8111-111111111111",
+    "threadId": null,
+    "surface": "git_changes",
+    "origin": "mobile",
+    "epoch": 0,
+    "revision": 0,
+    "operationKind": "git.push",
+    "operationHash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "decision": "approve",
+    "issuedAt": "2026-08-05T13:00:00.000Z",
+    "expiresAt": "2026-08-05T13:01:00.000Z"
+  },
+  "canonical": {
+    "scopeUpgradeOfferSha256": "ff0ca06150f708bb0b046887405e87b0627571744455b8c4840a689a7aa176c8",
+    "approvalV2ChallengeSha256": "ad9127466a6af3e9ce7715017a97bf10f01b9dc003e2094e1a4f24f39839bad3",
+    "gitCommitApprovalV2ChallengeSha256": "52a3c0b7400c9bbc1727da11c44ae78e2dc923bc50c5f715eb5ae7b5281fc05f",
+    "gitPushApprovalV2ChallengeSha256": "e0544718bb2c7c6ec645a19d18ad8acc9fbe7b95859f890fee94706a8472d3e9"
+  },
+  "leakageTokens": [
+    { "category": "cwd", "token": "C:\\Users\\cwade\\code\\personalpage" },
+    { "category": "absolute_path", "token": "C:/Users/cwade/code/personalpage/src/App.tsx" },
+    { "category": "pi_id", "token": "pi-session-internal-opaque-123456" },
+    { "category": "jsonl_path", "token": "C:\\Users\\cwade\\.pi\\agent\\sessions\\secret.jsonl" },
+    { "category": "credential", "token": "credential-secret-never-mobile" },
+    { "category": "command", "token": "git status --short" },
+    { "category": "tool_arguments", "token": "{\"command\":\"cat secret\"}" },
+    { "category": "raw_output", "token": "raw tool output stays on Desktop" },
+    { "category": "attachment_bytes", "token": "AAECAwQFBgcICQ==" },
+    { "category": "audio", "token": "data:audio/wav;base64,AAAA" }
+  ]
+}

@@ -1,0 +1,45 @@
+import { type Component, createSignal, Show } from 'solid-js'
+import { labelForTool } from '../../lib/sessionView'
+import type { ToolCard } from '../../types/session'
+import { ToolOutput } from './ToolOutput'
+import { extractCommand, MAX_CMD } from './toolCardHelpers'
+
+type GenericToolRowProps = {
+  card: ToolCard
+  shimmerActive?: boolean
+}
+
+export const GenericToolRow: Component<GenericToolRowProps> = (props) => {
+  const [open, setOpen] = createSignal(false)
+  const preview = () => extractCommand(props.card)
+  const isTruncated = () => preview().length > MAX_CMD
+  const displayPreview = () => (isTruncated() ? `${preview().slice(0, MAX_CMD)}…` : preview())
+  const hasOutput = () => !!props.card.output?.trim()
+
+  return (
+    <div class={`tool-row${props.card.isError ? ' is-error' : ''}`}>
+      <button
+        type="button"
+        class={`tool-ran-header${props.shimmerActive === true ? ' tool-ran-streaming' : ''}`}
+        onClick={() => hasOutput() && setOpen((v) => !v)}
+        style={{ cursor: hasOutput() ? 'pointer' : 'default' }}
+      >
+        <span class="tool-ran-label">{labelForTool(props.card.toolName)}</span>
+        <span class="tool-ran-preview">{displayPreview()}</span>
+
+        <Show when={hasOutput() && !props.card.streaming}>
+          <span class="tool-chevron" data-open={open()} aria-hidden="true">
+            {open() ? '⌄' : '›'}
+          </span>
+        </Show>
+      </button>
+      <Show when={open() && hasOutput()}>
+        <div class="tool-output-connector">
+          <div class={`tool-ran-output ${props.card.isError ? 'is-error' : ''}`}>
+            <ToolOutput output={props.card.output || JSON.stringify(props.card.args, null, 2)} />
+          </div>
+        </div>
+      </Show>
+    </div>
+  )
+}
